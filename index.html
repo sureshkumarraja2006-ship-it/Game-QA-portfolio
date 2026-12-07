@@ -1,0 +1,1458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Suresh Kumar R — Game QA &amp; Defect Telemetry Workbench</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Space Grotesk, Plus Jakarta Sans & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Space Grotesk', 'Plus Jakarta Sans', 'sans-serif'],
+                        sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        obsidian: '#0A1628',
+                        panel: '#0F223D',
+                        elevated: '#183153',
+                        hairline: 'rgba(147, 197, 253, 0.2)',
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        html, body {
+            background-color: #0A1628;
+            color: #F8FAFC;
+            scroll-behavior: smooth;
+        }
+        /* Refined Navy & Crimson scrollbars */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #081220;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1E3A8A;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #DC2626;
+        }
+        .workbench-border {
+            border-color: rgba(96, 165, 250, 0.22);
+        }
+        .queue-row-active {
+            background: linear-gradient(90deg, rgba(220, 38, 38, 0.24) 0%, rgba(30, 58, 138, 0.45) 100%);
+            border-left: 3px solid #EF4444;
+        }
+        .queue-row-inactive {
+            border-left: 3px solid transparent;
+        }
+        .queue-row-inactive:hover {
+            background-color: rgba(24, 49, 83, 0.72);
+            border-left-color: #DC2626;
+        }
+        /* Full-Portfolio Navy Blue & Crimson Red Color System */
+        .text-white {
+            color: #FFFFFF !important;
+        }
+        .text-slate-100 {
+            color: #F8FAFC !important;
+        }
+        .text-slate-200 {
+            color: #E2E8F0 !important;
+        }
+        .text-slate-300 {
+            color: #CBD5E1 !important;
+        }
+        .text-slate-400 {
+            color: #93C5FD !important;
+        }
+        .text-slate-500 {
+            color: #60A5FA !important;
+        }
+        .text-indigo-300 {
+            color: #FCA5A5 !important;
+        }
+        .text-indigo-400 {
+            color: #F87171 !important;
+        }
+        .text-indigo-700 {
+            color: #FFFFFF !important;
+        }
+        .text-emerald-300 {
+            color: #93C5FD !important;
+        }
+        .text-emerald-400 {
+            color: #60A5FA !important;
+        }
+        .text-amber-300 {
+            color: #FDE047 !important;
+        }
+        .text-amber-400 {
+            color: #FACC15 !important;
+        }
+        .text-rose-300 {
+            color: #FCA5A5 !important;
+        }
+        .text-rose-400 {
+            color: #F87171 !important;
+        }
+        .text-sky-300 {
+            color: #BAE6FD !important;
+        }
+        .text-sky-400 {
+            color: #38BDF8 !important;
+        }
+        /* Primary Crimson Red Action Buttons & Active Tabs */
+        .bg-indigo-600 {
+            background-color: #DC2626 !important;
+        }
+        .bg-indigo-600:hover,
+        .hover\:bg-indigo-500:hover {
+            background-color: #B91C1C !important;
+        }
+        .bg-indigo-600,
+        .bg-indigo-600 * {
+            color: #FFFFFF !important;
+        }
+        .bg-indigo-500\/15 {
+            background-color: rgba(220, 38, 38, 0.22) !important;
+        }
+        .border-indigo-500\/35,
+        .border-indigo-500\/40,
+        .border-indigo-500\/45,
+        .border-indigo-300 {
+            border-color: rgba(248, 113, 113, 0.5) !important;
+        }
+        .bg-emerald-500\/10,
+        .bg-emerald-500\/15 {
+            background-color: rgba(37, 99, 235, 0.22) !important;
+        }
+        .border-emerald-500\/25,
+        .border-emerald-500\/30,
+        .border-emerald-500\/35 {
+            border-color: rgba(96, 165, 250, 0.42) !important;
+        }
+        .bg-slate-800 {
+            background-color: #1E3A8A !important;
+        }
+        .divide-slate-800\/70 > :not([hidden]) ~ :not([hidden]) {
+            border-color: rgba(96, 165, 250, 0.2) !important;
+        }
+        /* Expected vs Actual & QA Notes Cards in Deep Navy & Crimson */
+        .bg-emerald-950\/20 {
+            background-color: rgba(15, 34, 61, 0.92) !important;
+            border-color: rgba(56, 189, 248, 0.45) !important;
+        }
+        .bg-rose-950\/20 {
+            background-color: rgba(69, 10, 10, 0.42) !important;
+            border-color: rgba(248, 113, 113, 0.52) !important;
+        }
+        .bg-amber-950\/15 {
+            background-color: rgba(23, 37, 84, 0.72) !important;
+            border-color: rgba(220, 38, 38, 0.48) !important;
+        }
+        /* Top Executive Banner in Deep Royal Navy & Crimson Gradient */
+        .from-panel.via-\[\#121a2b\].to-panel {
+            background-image: linear-gradient(125deg, #071120 0%, #172554 55%, #450A0A 100%) !important;
+            border-bottom: 2px solid #DC2626 !important;
+        }
+        #tab-workbench.bg-elevated,
+        #tab-table.bg-elevated,
+        #tab-methodology.bg-elevated {
+            background-color: #DC2626 !important;
+            color: #FFFFFF !important;
+            border-color: #F87171 !important;
+        }
+        #avatar-monogram {
+            background: linear-gradient(135deg, #1E3A8A 0%, #0A1628 55%, #DC2626 100%) !important;
+        }
+        #avatar-monogram span {
+            color: #FFFFFF !important;
+        }
+        #avatar-monogram span:last-child {
+            color: #FCA5A5 !important;
+        }
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-panel {
+            animation: fadeSlide 0.18s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-obsidian text-slate-100 font-sans antialiased selection:bg-rose-600/35 selection:text-white min-h-screen flex flex-col lg:h-screen lg:overflow-hidden">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-sm"></div>
+
+    <!-- Mobile Backdrop Overlay -->
+    <div id="mobile-backdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-40 hidden lg:hidden"></div>
+
+    <!-- 3-Zone Workbench Layout Wrapper -->
+    <div class="flex-1 flex min-h-0 relative">
+
+        <!-- ZONE 1: LEFT TELEMETRY NAVIGATION SIDEBAR -->
+        <aside id="left-sidebar" class="fixed inset-y-0 left-0 z-50 w-72 bg-panel border-r workbench-border flex flex-col justify-between transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-200 ease-out shrink-0">
+            <div class="p-4 space-y-5 overflow-y-auto flex-1">
+                <!-- Sidebar Header -->
+                <div class="flex items-center justify-between pb-3 border-b workbench-border">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center text-white shadow-xs">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="font-display text-sm font-bold text-white leading-none">QA Telemetry</div>
+                            <div class="font-mono text-[10px] text-slate-400 mt-1">DEFECT WORKBENCH v2.4</div>
+                        </div>
+                    </div>
+                    <button type="button" onclick="toggleMobileSidebar(false)" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-white" aria-label="Close sidebar">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Tested Game Builds Filter Tree -->
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-400">Tested Game Builds</span>
+                        <span class="font-mono text-[10px] text-indigo-400">4 TITLES</span>
+                    </div>
+                    <div id="game-tree-list" class="space-y-1.5">
+                        <!-- Populated dynamically by renderGameTree() -->
+                    </div>
+                </div>
+
+                <!-- Severity Telemetry Matrix -->
+                <div class="space-y-2">
+                    <span class="font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-400 block">Severity Matrix</span>
+                    <div class="space-y-1.5">
+                        <button type="button" data-sev="Critical" onclick="setSeverityFilter('Critical')" class="sev-tile w-full bg-obsidian border workbench-border rounded-xl p-2.5 flex items-center justify-between hover:border-rose-500/50 transition-all cursor-pointer">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                                <div class="text-left">
+                                    <div class="text-xs font-semibold text-rose-300">Critical Severity</div>
+                                    <div class="font-mono text-[10px] text-slate-500">Priority P0 &bull; Softlock / Desync</div>
+                                </div>
+                            </div>
+                            <span class="font-mono text-sm font-bold px-2 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/30">2</span>
+                        </button>
+
+                        <button type="button" data-sev="High" onclick="setSeverityFilter('High')" class="sev-tile w-full bg-obsidian border workbench-border rounded-xl p-2.5 flex items-center justify-between hover:border-amber-500/50 transition-all cursor-pointer">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                                <div class="text-left">
+                                    <div class="text-xs font-semibold text-amber-300">High Severity</div>
+                                    <div class="font-mono text-[10px] text-slate-500">Priority P1 &bull; Combat / AI / Physics</div>
+                                </div>
+                            </div>
+                            <span class="font-mono text-sm font-bold px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">3</span>
+                        </button>
+
+                        <button type="button" data-sev="Medium" onclick="setSeverityFilter('Medium')" class="sev-tile w-full bg-obsidian border workbench-border rounded-xl p-2.5 flex items-center justify-between hover:border-sky-500/50 transition-all cursor-pointer">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
+                                <div class="text-left">
+                                    <div class="text-xs font-semibold text-sky-300">Medium Severity</div>
+                                    <div class="font-mono text-[10px] text-slate-500">Priority P2 &bull; Trigger Friction</div>
+                                </div>
+                            </div>
+                            <span class="font-mono text-sm font-bold px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30">1</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Core QA Capabilities -->
+                <div class="space-y-2">
+                    <span class="font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-400 block">Core QA Capabilities</span>
+                    <div class="flex flex-wrap gap-1.5">
+                        <span class="px-2 py-1 rounded-md bg-obsidian border workbench-border font-mono text-[10px] text-slate-300">Combat &amp; State Machines</span>
+                        <span class="px-2 py-1 rounded-md bg-obsidian border workbench-border font-mono text-[10px] text-slate-300">Collision &amp; Rigid-Body Physics</span>
+                        <span class="px-2 py-1 rounded-md bg-obsidian border workbench-border font-mono text-[10px] text-slate-300">Netcode &amp; Lag Compensation</span>
+                        <span class="px-2 py-1 rounded-md bg-obsidian border workbench-border font-mono text-[10px] text-slate-300">Unity Scene Transitions</span>
+                        <span class="px-2 py-1 rounded-md bg-obsidian border workbench-border font-mono text-[10px] text-slate-300">Mission Scripting &amp; AI</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar Bottom Telemetry Strip -->
+            <div class="p-4 border-t workbench-border bg-obsidian/70 text-[11px] font-mono text-slate-400 flex items-center justify-between">
+                <span>REPRO CLARITY: <strong class="text-emerald-400">100%</strong></span>
+                <span>5-STEP VERIFIED</span>
+            </div>
+        </aside>
+
+        <!-- ===================================================================== -->
+        <!-- MAIN RIGHT CANVAS: COMMAND BAR + EXECUTIVE BANNER + 3-VIEW WORKSPACE  -->
+        <!-- ===================================================================== -->
+        <div class="flex-1 flex flex-col min-w-0 min-h-0">
+
+            <!-- ZONE 2: TOP COMMAND & FILTER UTILITY BAR -->
+            <header class="bg-panel/95 backdrop-blur-md border-b workbench-border px-4 sm:px-6 py-3 shrink-0">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <!-- Brand + Mobile Sidebar Button + Search -->
+                    <div class="flex items-center gap-3 flex-1 min-w-[260px] max-w-2xl">
+                        <button
+                            type="button"
+                            onclick="toggleMobileSidebar(true)"
+                            class="lg:hidden p-2 rounded-lg bg-obsidian border workbench-border text-slate-300 hover:text-white shrink-0"
+                            aria-label="Open telemetry sidebar"
+                        >
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/>
+                            </svg>
+                        </button>
+
+                        <span class="hidden xl:inline-flex items-center gap-1.5 font-mono text-xs font-bold tracking-tight text-white shrink-0">
+                            <span class="text-indigo-400">SURESH KUMAR R</span>
+                            <span class="text-slate-600">//</span>
+                            <span class="text-slate-300">QA WORKBENCH</span>
+                        </span>
+
+                        <div class="relative flex-1">
+                            <svg class="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/>
+                            </svg>
+                            <input
+                                type="text"
+                                id="search-input"
+                                placeholder="Search BUG-ID, game, platform, symptom..."
+                                class="w-full bg-obsidian border workbench-border rounded-lg pl-9 pr-3 py-1.5 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500/70 transition-colors"
+                            >
+                        </div>
+
+                        <!-- Subsystem / Category Dropdown -->
+                        <select
+                            id="category-select"
+                            aria-label="Filter by Subsystem Category"
+                            onchange="setCategoryFilter(this.value)"
+                            class="hidden sm:block bg-obsidian border workbench-border rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-indigo-500/70 cursor-pointer"
+                        >
+                            <option value="All">All Subsystems</option>
+                            <option value="Combat & Gameplay">Combat &amp; Gameplay</option>
+                            <option value="Collision & Physics">Collision &amp; Physics</option>
+                            <option value="Multiplayer & Network">Multiplayer &amp; Network</option>
+                            <option value="Progression & Softlock">Progression &amp; Softlock</option>
+                            <option value="Mission Scripting & AI">Mission Scripting &amp; AI</option>
+                        </select>
+                    </div>
+
+                    <!-- Right: View Switcher Tabs & Export QA Dossier (NO Upload Bug Button) -->
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <div class="inline-flex rounded-lg bg-obsidian border workbench-border p-0.5" role="tablist" aria-label="Workspace View Mode">
+                            <button
+                                type="button"
+                                id="tab-workbench"
+                                onclick="switchWorkspaceMode('workbench')"
+                                class="px-2.5 py-1 rounded-md text-xs font-semibold bg-elevated text-white border border-indigo-300 shadow-2xs transition-all cursor-pointer"
+                            >
+                                Split Workbench
+                            </button>
+                            <button
+                                type="button"
+                                id="tab-table"
+                                onclick="switchWorkspaceMode('table')"
+                                class="px-2.5 py-1 rounded-md text-xs font-medium text-slate-400 hover:text-white transition-all cursor-pointer"
+                            >
+                                Triage Matrix
+                            </button>
+                            <button
+                                type="button"
+                                id="tab-methodology"
+                                onclick="switchWorkspaceMode('methodology')"
+                                class="px-2.5 py-1 rounded-md text-xs font-medium text-slate-400 hover:text-white transition-all cursor-pointer"
+                            >
+                                QA Workflow
+                            </button>
+                        </div>
+
+                        <button
+                            type="button"
+                            onclick="exportAllReportsTxt()"
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow-sm transition-colors cursor-pointer"
+                            title="Download all currently filtered defect reports as a recruiter-ready .txt dossier"
+                        >
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3"/>
+                            </svg>
+                            <span>Export QA Dossier (.txt)</span>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- ================================================================= -->
+            <!-- MAIN SCROLLABLE PORTFOLIO CANVAS                                  -->
+            <!-- ================================================================= -->
+            <div class="flex-1 min-h-0 overflow-y-auto flex flex-col">
+
+                <!-- TOP EXECUTIVE QA PROFILE BANNER (INSIDE MAIN PORTFOLIO CANVAS) -->
+                <section aria-label="QA Analyst Profile Banner" class="bg-gradient-to-r from-panel via-[#121a2b] to-panel border-b workbench-border px-4 sm:px-6 py-5 shrink-0">
+                    <div class="max-w-7xl mx-auto flex flex-col xl:flex-row xl:items-center justify-between gap-5">
+                        <!-- Left: Prominent Circular Profile Picture Frame + Identity & Bio -->
+                        <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-5">
+                            <!-- Circular Profile Picture Frame with Interactive Photo Selector -->
+                            <div class="relative group shrink-0">
+                                <input
+                                    type="file"
+                                    id="avatar-file-input"
+                                    accept="image/*"
+                                    class="hidden"
+                                    onchange="handleAvatarSelect(event)"
+                                >
+                                <button
+                                    type="button"
+                                    onclick="document.getElementById('avatar-file-input').click()"
+                                    title="Click to select your profile picture"
+                                    class="w-20 h-20 sm:w-24 sm:h-24 rounded-full ring-2 ring-indigo-500/60 group-hover:ring-indigo-400 shadow-lg shadow-indigo-950/50 bg-elevated overflow-hidden relative flex items-center justify-center transition-all cursor-pointer focus:outline-none focus:ring-4 focus:ring-indigo-500/40"
+                                >
+                                    <!-- Crisp Studio QA Monogram Portrait Badge (Default) -->
+                                    <div id="avatar-monogram" class="w-full h-full bg-gradient-to-br from-indigo-600/35 via-slate-800 to-emerald-600/25 flex flex-col items-center justify-center select-none">
+                                        <span class="font-display text-2xl sm:text-3xl font-bold tracking-tight text-white">SK</span>
+                                        <span class="font-mono text-[9px] uppercase tracking-widest text-indigo-300 mt-0.5">QA LEAD</span>
+                                    </div>
+
+                                    <!-- Live User Photo Preview Image (Hidden until photo selected) -->
+                                    <img
+                                        id="avatar-preview-img"
+                                        src=""
+                                        alt="Suresh Kumar R Profile Picture"
+                                        class="hidden w-full h-full object-cover"
+                                    >
+
+                                    <!-- Subtle Hover Overlay -->
+                                    <div class="absolute inset-0 bg-obsidian/75 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center text-center p-1">
+                                        <svg class="w-4 h-4 text-indigo-300 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 0 1 5.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 0 0-1.134-.175 2.31 2.31 0 0 1-1.64-1.055l-.822-1.316a2.192 2.192 0 0 0-1.736-1.039 48.774 48.774 0 0 0-5.232 0 2.192 2.192 0 0 0-1.736 1.039l-.821 1.316Z"/>
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0ZM18.75 10.5h.008v.008h-.008V10.5Z"/>
+                                        </svg>
+                                        <span class="font-mono text-[9px] font-semibold text-white leading-tight">Change Photo</span>
+                                    </div>
+                                </button>
+                                <!-- Online / Available Status Dot -->
+                                <span class="absolute bottom-1 right-1 w-3.5 h-3.5 rounded-full bg-emerald-400 ring-2 ring-panel" title="Available for Game QA Opportunities"></span>
+                            </div>
+
+                            <!-- Analyst Name, Role, Bio & Contact Pills -->
+                            <div class="space-y-2.5 max-w-2xl">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h1 class="font-display text-xl sm:text-2xl font-bold text-white tracking-tight">Suresh Kumar R</h1>
+                                    <span class="px-2.5 py-0.5 rounded-full bg-indigo-500/15 border border-indigo-500/35 text-indigo-300 text-xs font-medium">
+                                        Game Tester / QA Engineer &mdash; PC, Mobile &amp; Unity Gameplay Quality
+                                    </span>
+                                </div>
+
+                                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                                    B.Tech Artificial Intelligence &amp; Data Science (<strong class="text-white font-semibold">Panimalar Engineering College, CGPA 8.13</strong>) specializing in structured gameplay testing, combat/physics edge-case isolation, and developer-ready Jira bug reporting.
+                                </p>
+
+                                <!-- Direct Contact & Profile Pills -->
+                                <div class="flex flex-wrap items-center gap-2 pt-0.5 text-xs">
+                                    <a href="mailto:sureshkumarraja2006@gmail.com" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-obsidian border workbench-border text-slate-300 hover:text-indigo-300 hover:border-indigo-500/40 transition-colors">
+                                        <svg class="w-3.5 h-3.5 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75"/>
+                                        </svg>
+                                        <span>sureshkumarraja2006@gmail.com</span>
+                                    </a>
+
+                                    <a href="tel:+916383948194" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-obsidian border workbench-border text-slate-300 hover:text-emerald-300 hover:border-emerald-500/40 transition-colors font-mono text-[11px]">
+                                        <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 0 0 2.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 0 1-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 0 0-1.091-.852H4.5A2.25 2.25 0 0 0 2.25 4.5v2.25Z"/>
+                                        </svg>
+                                        <span>+91 6383948194</span>
+                                    </a>
+
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-obsidian border workbench-border text-slate-400">
+                                        <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/>
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z"/>
+                                        </svg>
+                                        <span>Chennai, Tamil Nadu</span>
+                                    </span>
+
+                                    <a href="https://www.linkedin.com/in/suresh-kumar-07a3b12a3/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-obsidian border workbench-border text-slate-200 hover:border-sky-500/40 hover:text-sky-300 transition-colors font-medium">
+                                        <svg class="w-3.5 h-3.5 text-sky-400" fill="currentColor" viewBox="0 0 24 24">
+                                            <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77Z"/>
+                                        </svg>
+                                        <span>LinkedIn</span>
+                                    </a>
+
+                                    <a href="https://github.com/sureshkumarraja2006-ship-it" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-obsidian border workbench-border text-slate-200 hover:border-slate-500 transition-colors font-medium">
+                                        <svg class="w-3.5 h-3.5 text-slate-200" fill="currentColor" viewBox="0 0 24 24">
+                                            <path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2Z"/>
+                                        </svg>
+                                        <span>GitHub</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right: Compact 4-KPI Telemetry Strip Integrated Into Banner -->
+                        <div class="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-2 gap-2.5 shrink-0 xl:w-80">
+                            <div class="bg-obsidian/90 border workbench-border rounded-xl px-3 py-2.5">
+                                <div class="font-mono text-[10px] uppercase text-slate-400">Jira Defects</div>
+                                <div class="font-mono text-lg font-bold text-white mt-0.5">6 <span class="text-[11px] font-normal text-indigo-400">Logged</span></div>
+                            </div>
+                            <div class="bg-obsidian/90 border workbench-border rounded-xl px-3 py-2.5">
+                                <div class="font-mono text-[10px] uppercase text-slate-400">Titles Tested</div>
+                                <div class="font-mono text-lg font-bold text-emerald-400 mt-0.5">4 <span class="text-[10px] font-normal text-slate-400">3 Done &bull; 1 Live</span></div>
+                            </div>
+                            <div class="bg-obsidian/90 border workbench-border rounded-xl px-3 py-2.5">
+                                <div class="font-mono text-[10px] uppercase text-slate-400">Critical / High</div>
+                                <div class="font-mono text-lg font-bold text-rose-400 mt-0.5">5 <span class="text-[11px] font-normal text-slate-400">2 P0 &bull; 3 P1</span></div>
+                            </div>
+                            <div class="bg-obsidian/90 border workbench-border rounded-xl px-3 py-2.5">
+                                <div class="font-mono text-[10px] uppercase text-slate-400">5-Step Repro</div>
+                                <div class="font-mono text-lg font-bold text-amber-400 mt-0.5">100% <span class="text-[11px] font-normal text-slate-400">Clarity</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ============================================================= -->
+                <!-- ZONE 3A: SPLIT-PANE MASTER-DETAIL WORKBENCH (DEFAULT VIEW)    -->
+                <!-- ============================================================= -->
+                <div id="view-workbench" class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12">
+
+                    <!-- Left Master Pane: High-Density Defect Queue -->
+                    <div class="lg:col-span-5 xl:col-span-4 border-b lg:border-b-0 lg:border-r workbench-border bg-panel/45 lg:overflow-y-auto">
+                        <div class="px-4 py-2.5 border-b workbench-border bg-obsidian/80 flex items-center justify-between sticky top-0 z-10">
+                            <div class="flex items-center gap-2">
+                                <span class="font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-400">Defect Queue</span>
+                                <span id="active-filter-summary" class="font-mono text-[10px] px-2 py-0.5 rounded bg-elevated border workbench-border text-indigo-300">6 / 6</span>
+                            </div>
+                            <button type="button" onclick="resetAllFilters()" class="font-mono text-[11px] text-slate-400 hover:text-indigo-300 transition-colors cursor-pointer">Reset Filters</button>
+                        </div>
+                        <div id="defect-queue-list" class="divide-y divide-slate-800/70">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Right Detail Pane: Live Full Jira Defect Inspector -->
+                    <div id="defect-inspector-pane" class="lg:col-span-7 xl:col-span-8 bg-obsidian lg:overflow-y-auto p-4 sm:p-6 lg:p-7">
+                        <!-- Populated dynamically with selected defect -->
+                    </div>
+                </div>
+
+                <!-- ============================================================= -->
+                <!-- ZONE 3B: TRIAGE MATRIX TABLE VIEW (ALTERNATE VIEW)            -->
+                <!-- ============================================================= -->
+                <div id="view-table" class="hidden flex-1 p-4 sm:p-6 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h2 class="font-display text-lg font-bold text-white">Defect Triage Matrix</h2>
+                            <p class="text-xs text-slate-400">Click any row to open its full 5-step Jira telemetry breakdown in the Split Workbench.</p>
+                        </div>
+                        <button type="button" onclick="resetAllFilters()" class="font-mono text-xs text-indigo-400 hover:underline cursor-pointer">Reset Filters</button>
+                    </div>
+                    <div class="bg-panel border workbench-border rounded-xl overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b workbench-border bg-obsidian/80 font-mono text-[11px] uppercase text-slate-400">
+                                    <th class="py-3 px-4">ID</th>
+                                    <th class="py-3 px-4">Game Title</th>
+                                    <th class="py-3 px-4">Severity</th>
+                                    <th class="py-3 px-4">Subsystem</th>
+                                    <th class="py-3 px-4">Defect Summary</th>
+                                    <th class="py-3 px-4">Repro</th>
+                                    <th class="py-3 px-4 text-right">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="triage-table-body" class="divide-y divide-slate-800/70 text-xs">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- ============================================================= -->
+                <!-- ZONE 3C: 4-STAGE QA WORKFLOW VIEW                             -->
+                <!-- ============================================================= -->
+                <div id="view-methodology" class="hidden flex-1 p-4 sm:p-6 lg:p-8 space-y-6">
+                    <div class="max-w-4xl space-y-2">
+                        <div class="font-mono text-xs uppercase tracking-wider text-indigo-400 font-semibold">Defect Isolation &amp; Regression Standard</div>
+                        <h2 class="font-display text-2xl font-bold text-white">4-Stage Game QA Triage Workflow</h2>
+                        <p class="text-sm text-slate-400 leading-relaxed">
+                            Every defect in this portfolio follows a deterministic engineering pipeline built to eliminate ambiguous bug reports and accelerate developer root-cause resolution.
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-5xl">
+                        <div class="bg-panel border workbench-border rounded-xl p-5 space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <span class="font-mono text-xs font-bold text-indigo-400">01 // REPRODUCE &amp; RATE</span>
+                                <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-obsidian border workbench-border text-slate-400">5-Attempt Standard</span>
+                            </div>
+                            <h3 class="font-display text-base font-bold text-white">Deterministic Trigger Isolation</h3>
+                            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                                Execute 5 consecutive reproduction trials to record exact consistency ratios (3/5, 4/5, or 5/5) and isolate exact frame timing, input cancels, or map geometry triggers.
+                            </p>
+                        </div>
+
+                        <div class="bg-panel border workbench-border rounded-xl p-5 space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <span class="font-mono text-xs font-bold text-emerald-400">02 // BUILD &amp; ENVIRONMENT</span>
+                                <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-obsidian border workbench-border text-slate-400">Context Capture</span>
+                            </div>
+                            <h3 class="font-display text-base font-bold text-white">Hardware, Engine &amp; Network Telemetry</h3>
+                            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                                Document build patch versions, graphics APIs (DirectX 11 / Unity SceneManager), mobile 4G latency windows (120–150ms RTT), and exact mission/checkpoint states.
+                            </p>
+                        </div>
+
+                        <div class="bg-panel border workbench-border rounded-xl p-5 space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <span class="font-mono text-xs font-bold text-amber-400">03 // SEVERITY &amp; PRIORITY TRIAGE</span>
+                                <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-obsidian border workbench-border text-slate-400">P0 – P2 Impact</span>
+                            </div>
+                            <h3 class="font-display text-base font-bold text-white">Player Impact &amp; Workaround Analysis</h3>
+                            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                                Classify progression blockers, input softlocks, and ranked competitive desyncs as Critical/P0 while providing verified player workarounds and root-cause hypotheses.
+                            </p>
+                        </div>
+
+                        <div class="bg-panel border workbench-border rounded-xl p-5 space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <span class="font-mono text-xs font-bold text-rose-400">04 // REGRESSION VERIFICATION</span>
+                                <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-obsidian border workbench-border text-slate-400">Patch Sign-Off</span>
+                            </div>
+                            <h3 class="font-display text-base font-bold text-white">Adjacent System Smoke Testing</h3>
+                            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                                Re-verify patched builds across combat state transitions, collision colliders, and companion AI waypoints to ensure fixes do not regress adjacent gameplay mechanics.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- INTERACTIVE TELEMETRY DATA & WORKBENCH ENGINE                             -->
+    <!-- ========================================================================= -->
+    <script>
+        /**
+         * Tested Game Titles Metadata (Sidebar Filter Tree)
+         */
+        const TESTED_GAMES = [
+            {
+                key: "All",
+                label: "All Builds",
+                status: "6 Defects",
+                statusColor: "indigo",
+                bugTags: "BUG-001 – BUG-006",
+                count: 6
+            },
+            {
+                key: "God of War (2018)",
+                label: "God of War (Series up to 2018)",
+                status: "Completed",
+                statusColor: "emerald",
+                bugTags: "BUG-001, BUG-002",
+                count: 2
+            },
+            {
+                key: "Free Fire",
+                label: "Free Fire / Free Fire MAX",
+                status: "Completed / Ranked",
+                statusColor: "emerald",
+                bugTags: "BUG-003",
+                count: 1
+            },
+            {
+                key: "Hollow Knight: Silksong",
+                label: "Hollow Knight: Silksong",
+                status: "Ongoing / Unity",
+                statusColor: "amber",
+                bugTags: "BUG-004",
+                count: 1
+            },
+            {
+                key: "Grand Theft Auto V",
+                label: "Grand Theft Auto V (GTA V)",
+                status: "Completed",
+                statusColor: "emerald",
+                bugTags: "BUG-005, BUG-006",
+                count: 2
+            }
+        ];
+
+        /**
+         * Complete 6-Ticket Jira Defect Dataset
+         */
+        const BUG_REPORTS = [
+            {
+                id: "BUG-001",
+                game: "God of War (2018)",
+                displayGame: "God of War (2018)",
+                platform: "PC (Steam) / PS4",
+                severity: "High",
+                priority: "P1",
+                category: "Combat & Gameplay",
+                reproducibility: "4/5 (80%)",
+                reproPercent: 80,
+                title: "Leviathan Axe Recall Desyncs & Softlocks Atreus Bow Prompt After Runic Cancel Near Arena Wall",
+                summary: "Canceling a Heavy Runic attack into an immediate Leviathan Axe recall while pressed against a Valkyrie chamber boundary locks the recall state and disables Atreus's Sonic/Shock arrow prompt.",
+                environment: "Windows 11 PC (Steam Build v1.0.12), DirectX 11, Original Graphics Preset, Valkyrie Arena",
+                preconditions: "Player has thrown the Leviathan Axe into a distant surface and is standing within 1.0 meter of the circular Valkyrie arena wall with at least 1 Atreus arrow charge available.",
+                steps: [
+                    "Enter a Valkyrie arena in God of War (2018) and throw the Leviathan Axe (L2 + R1) across the chamber.",
+                    "Sprint directly into the outer rock perimeter wall so Kratos's collision capsule is flush against the boundary.",
+                    "Initiate a bare-handed Heavy Runic attack and immediately press Triangle to recall the Leviathan Axe during the startup frames.",
+                    "Allow an incoming Valkyrie wing-swipe to stagger Kratos before the axe finishes returning to his hand.",
+                    "Attempt to press Square to command Atreus to fire arrows or press R1/R2 to execute bare-handed strikes."
+                ],
+                expected: "The interrupted recall either completes cleanly after stagger recovery or resets the weapon state machine so Atreus's arrow prompt and bare-handed attacks remain responsive.",
+                actual: "The axe recall audio loop persists faintly while Kratos remains locked in bare-handed stance; Square produces an empty click sound with zero arrow fire until checkpoint reload.",
+                qaNotes: "Workaround: Pause the game and select 'Restart from Last Checkpoint' to restore weapon state and companion prompts. Verified across GoW III Remastered & GoW (2018) combat transitions."
+            },
+            {
+                id: "BUG-002",
+                game: "God of War (2018)",
+                displayGame: "God of War (2018)",
+                platform: "PC (Steam) / PS4",
+                severity: "Medium",
+                priority: "P2",
+                category: "Collision & Physics",
+                reproducibility: "3/5 (60%)",
+                reproPercent: 60,
+                title: "Realm Travel Room Door Prompt Fails to Trigger When Exiting Boat Dock at Sprint Angle",
+                summary: "Sprinting diagonally off the Lake of Nine boat dock directly toward Tyr's Temple bridge gate skips the Circle interaction trigger volume until backing away 3 meters.",
+                environment: "Windows 11 PC (Steam Build v1.0.12), 60 FPS Locked, Lake of Nine / Tyr's Temple Dock",
+                preconditions: "Lake of Nine water level has dropped at least once; player docks the boat at the central Tyr's Temple pier.",
+                steps: [
+                    "Row the boat to the main Tyr's Temple dock on the Lake of Nine and press Circle to disembark.",
+                    "Hold Sprint immediately during the disembark transition and angle movement 30 degrees left toward the temple bridge doors.",
+                    "Run directly into the right-hand door seam without stopping.",
+                    "Observe the interaction prompt HUD indicator as Kratos contacts the door mesh.",
+                    "Step backward 3 meters toward the dock stairs and walk forward again at normal speed."
+                ],
+                expected: "The Circle interaction prompt appears reliably as soon as Kratos enters the 2-meter radius in front of Tyr's Temple doors regardless of approach angle or sprint state.",
+                actual: "No interaction icon renders when hugging the right door seam at sprint speed; backing out of the trigger collider and re-entering restores the prompt.",
+                qaNotes: "Minor navigation friction in Lake of Nine hub traversal. Likely caused by a narrow forward-facing raycast cone on the door interactable volume."
+            },
+            {
+                id: "BUG-003",
+                game: "Free Fire",
+                displayGame: "Free Fire / Free Fire MAX",
+                platform: "Android Mobile",
+                severity: "Critical",
+                priority: "P0",
+                category: "Multiplayer & Network",
+                reproducibility: "4/5 (80%)",
+                reproPercent: 80,
+                title: "Gloo Wall Quick-Deploy Desync Allows Enemy SMG Shots to Register Through Solid Cover at 120ms+ Ping",
+                summary: "Under elevated mobile network latency (120–150ms), rapidly deploying a Gloo Wall renders solid cover locally while server-side hit registration still counts enemy shots through the wall.",
+                environment: "Android 14, Mid-Range Snapdragon SoC, 4G Mobile Data (120–150ms Ping), Clash Squad Ranked",
+                preconditions: "Active Clash Squad Ranked round on 4G mobile data with ping between 120ms and 150ms; defender has at least 1 Gloo Wall equipped with Smart Throw enabled.",
+                steps: [
+                    "Join a Clash Squad Ranked match on a 4G connection exhibiting 120–150ms round-trip latency.",
+                    "Engage an opponent at 10–15 meters using an MP40 or M1887.",
+                    "Tap the Gloo Wall quick-deploy button immediately as the opponent initiates sustained fire.",
+                    "Verify the Gloo Wall spawns visually in front of the player character and crouch behind its center.",
+                    "Monitor incoming damage indicators and HP bar for 0.5–1.0 seconds after full visual deployment."
+                ],
+                expected: "Once the Gloo Wall deployment packet is acknowledged, server-authoritative collision blocks incoming projectiles consistently and prevents hits from registering through cover.",
+                actual: "Although the Gloo Wall renders completely on the defender's client, 2 to 4 enemy bullets register through the barrier up to ~400ms post-deployment, knocking down the player behind cover.",
+                qaNotes: "High competitive impact in ranked play. Recommend auditing client-side prediction timing against the server-side projectile lag compensation window above 120ms RTT."
+            },
+            {
+                id: "BUG-004",
+                game: "Hollow Knight: Silksong",
+                displayGame: "Hollow Knight: Silksong",
+                platform: "PC / Unity Engine",
+                severity: "Critical",
+                priority: "P0",
+                category: "Progression & Softlock",
+                reproducibility: "3/5 (60%)",
+                reproPercent: 60,
+                title: "Input Softlock When Triggering Hornet Silk Bind During Downward Room Transition",
+                summary: "Activating Hornet's Silk Bind heal right as she crosses a vertical room transition boundary freezes movement and combat inputs in the newly loaded Pharloom chamber.",
+                environment: "Windows 11 PC, Steam Build, Unity Engine, Xbox Controller & Keyboard",
+                preconditions: "Hornet has at least 1 missing Mask of health, a full Silk meter ready for Bind, and is positioned above a vertical shaft transition between two connected rooms in Pharloom.",
+                steps: [
+                    "Navigate Hornet to the top edge of a downward room transition shaft in Pharloom with missing health and full Silk.",
+                    "Drop vertically into the transition shaft without dashing or clinging to the side walls.",
+                    "Press the Silk Bind input within the final ~0.2 seconds before crossing the lower room-load trigger zone.",
+                    "Allow the Unity scene transition fade to complete into the lower chamber.",
+                    "Test directional movement, jump, needle attack, and pause menu inputs once Hornet lands in the new room."
+                ],
+                expected: "Either the room transition trigger cancels the Bind animation cleanly and refunds Silk, or Bind completes prior to loading the adjacent scene with full player control restored.",
+                actual: "The Silk Bind particle loop cuts off mid-fade and Hornet spawns in the lower room stuck in a locked crouch state; movement and combat inputs stop responding while enemies can still damage Hornet.",
+                qaNotes: "Critical progression blocker in Unity scene transition handling. Reproducible on both controller and keyboard. Recommend clearing player input-lock flags in the Unity SceneManager post-load callback."
+            },
+            {
+                id: "BUG-005",
+                game: "Grand Theft Auto V",
+                displayGame: "Grand Theft Auto V (GTA V)",
+                platform: "PC (Steam / Rockstar Launcher)",
+                severity: "High",
+                priority: "P1",
+                category: "Mission Scripting & AI",
+                reproducibility: "4/5 (80%)",
+                reproPercent: 80,
+                title: "Companion AI Pathfinding Stalls During 'Blitz Play' Escape If Getaway Vehicle Is Parked Beyond 25m Alley Radius",
+                summary: "In Story Mode mission 'Blitz Play', parking the getaway vehicle just outside the designated alley perimeter causes Michael/Trevor AI pathfinding to stall in cover, blocking mission progression.",
+                environment: "Windows 11 PC, GTA V Story Mode Build v1.0.3351, DirectX 11, High Settings",
+                preconditions: "Player has reached the 'Blitz Play' heist setup stage requiring a four-door getaway vehicle hidden in a secluded location near Cypress Flats.",
+                steps: [
+                    "Steal a four-door sedan during the 'Blitz Play' setup and park it 28 meters outside the Cypress Flats alley entrance (just beyond the hidden-zone trigger).",
+                    "Trigger the main armored truck ambush as Michael, Franklin, and Trevor.",
+                    "Defeat all LSPD waves and destroy the garbage truck as instructed by the objective.",
+                    "Sprint toward the parked getaway sedan as Franklin while switching to Michael to regroup.",
+                    "Observe Michael and Trevor's movement behavior once police reinforcements clear."
+                ],
+                expected: "AI companions dynamically navigate toward the player's getaway vehicle regardless of exact alley offset, or the game validates vehicle distance before allowing the ambush to start.",
+                actual: "Michael and Trevor remain crouched behind concrete barriers near the ambush site, repeatedly looping cover-idle animations and preventing the 'Leave the area' objective from completing.",
+                qaNotes: "Workaround: Fail/retry checkpoint or drive the getaway vehicle directly into the alley courtyard to force AI waypoint re-evaluation."
+            },
+            {
+                id: "BUG-006",
+                game: "Grand Theft Auto V",
+                displayGame: "Grand Theft Auto V (GTA V)",
+                platform: "PC (Steam / Rockstar Launcher)",
+                severity: "High",
+                priority: "P1",
+                category: "Collision & Physics",
+                reproducibility: "5/5 (100%)",
+                reproPercent: 100,
+                title: "Vehicle Underbody Clips Into Vinewood Hills Curb Geometry at 140+ MPH Causing Instant Launch",
+                summary: "Driving a lowered supercar above 140 MPH across the Vinewood Boulevard / Eclipse Boulevard concrete median curb triggers a sudden chassis collision launch.",
+                environment: "Windows 11 PC, GTA V Story Mode Build v1.0.3351, 60 FPS, Entity XF / Zentorno",
+                preconditions: "Player is driving a lowered supercar (e.g., Zentorno with Competition Suspension) in Free Roam near Eclipse Boulevard in Vinewood.",
+                steps: [
+                    "Equip a Zentorno with lowered Competition Suspension and drive onto Eclipse Boulevard heading west.",
+                    "Accelerate continuously to 140+ MPH along the straightaway approaching the central concrete median divider.",
+                    "Clip the raised beveled curb edge at a shallow 10–15 degree angle at full throttle.",
+                    "Observe the front splitter and underbody physics solver response upon curb contact.",
+                    "Monitor vehicle trajectory and structural deformation immediately following impact."
+                ],
+                expected: "The vehicle's suspension compresses smoothly over the beveled curb, causing minor steering deflection without violating rigid-body collision constraints.",
+                actual: "The front underbody hitbox snags inside the curb edge collider, violently launching the vehicle 15+ feet vertically into the air with severe roll spin.",
+                qaNotes: "Classic 'curb-boosting' physics edge case exacerbated by lowered suspension hitboxes. Reproduces 5/5 times at high velocity."
+            }
+        ];
+
+        // Workbench Application State
+        const state = {
+            game: "All",
+            severity: "All",
+            category: "All",
+            search: "",
+            selectedBugId: "BUG-001",
+            mode: "workbench"
+        };
+
+        window.onload = function () {
+            const searchInput = document.getElementById("search-input");
+            if (searchInput) {
+                searchInput.addEventListener("input", (e) => {
+                    state.search = e.target.value.trim().toLowerCase();
+                    refreshWorkbench();
+                });
+            }
+            refreshWorkbench();
+        };
+
+        function toggleMobileSidebar(open) {
+            const sidebar = document.getElementById("left-sidebar");
+            const backdrop = document.getElementById("mobile-backdrop");
+            if (!sidebar || !backdrop) return;
+            if (open) {
+                sidebar.classList.remove("-translate-x-full");
+                backdrop.classList.remove("hidden");
+            } else {
+                sidebar.classList.add("-translate-x-full");
+                backdrop.classList.add("hidden");
+            }
+        }
+
+        function setGameFilter(gameKey) {
+            state.game = (state.game === gameKey && gameKey !== "All") ? "All" : gameKey;
+            toggleMobileSidebar(false);
+            refreshWorkbench();
+        }
+
+        function setSeverityFilter(sev) {
+            state.severity = (state.severity === sev && sev !== "All") ? "All" : sev;
+            toggleMobileSidebar(false);
+            refreshWorkbench();
+        }
+
+        function setCategoryFilter(cat) {
+            state.category = cat;
+            const selectEl = document.getElementById("category-select");
+            if (selectEl) {
+                selectEl.value = cat;
+            }
+            refreshWorkbench();
+        }
+
+        function resetAllFilters() {
+            state.game = "All";
+            state.severity = "All";
+            state.category = "All";
+            state.search = "";
+            document.getElementById("search-input").value = "";
+            const selectEl = document.getElementById("category-select");
+            if (selectEl) {
+                selectEl.value = "All";
+            }
+            refreshWorkbench();
+        }
+
+        function handleAvatarSelect(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            if (!file.type.startsWith("image/")) {
+                showToast("Please select a valid image file.", "rose");
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const img = document.getElementById("avatar-preview-img");
+                const monogram = document.getElementById("avatar-monogram");
+                img.src = e.target.result;
+                img.classList.remove("hidden");
+                monogram.classList.add("hidden");
+                showToast("Profile picture updated in portfolio banner!", "emerald");
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function selectDefect(bugId, switchToSplit = false) {
+            state.selectedBugId = bugId;
+            if (switchToSplit) {
+                switchWorkspaceMode("workbench");
+            } else {
+                const filtered = getFilteredBugs();
+                renderDefectQueue(filtered);
+                renderInspectorPane(filtered);
+            }
+        }
+
+        function switchWorkspaceMode(mode) {
+            state.mode = mode;
+            const views = ["workbench", "table", "methodology"];
+            views.forEach((v) => {
+                const el = document.getElementById(`view-${v}`);
+                const tab = document.getElementById(`tab-${v}`);
+                if (v === mode) {
+                    el.classList.remove("hidden");
+                    tab.className = "px-2.5 py-1 rounded-md text-xs font-medium bg-elevated text-indigo-300 border border-indigo-500/35 transition-all cursor-pointer";
+                } else {
+                    el.classList.add("hidden");
+                    tab.className = "px-2.5 py-1 rounded-md text-xs font-medium text-slate-400 hover:text-white transition-all cursor-pointer";
+                }
+            });
+            if (mode === "table") {
+                renderTriageTable(getFilteredBugs());
+            }
+        }
+
+        function refreshWorkbench() {
+            const filtered = getFilteredBugs();
+            if (filtered.length > 0 && !filtered.some((b) => b.id === state.selectedBugId)) {
+                state.selectedBugId = filtered[0].id;
+            }
+
+            document.getElementById("active-filter-summary").textContent = `${filtered.length} / ${BUG_REPORTS.length}`;
+
+            renderGameTree();
+            updateSeverityMatrixUI();
+            renderDefectQueue(filtered);
+            renderInspectorPane(filtered);
+            if (state.mode === "table") {
+                renderTriageTable(filtered);
+            }
+        }
+
+        function renderGameTree() {
+            const container = document.getElementById("game-tree-list");
+            if (!container) return;
+            container.innerHTML = TESTED_GAMES.map((item) => {
+                const isActive = state.game === item.key;
+                const rowClass = isActive
+                    ? "bg-elevated border-indigo-500/45 text-white"
+                    : "bg-transparent border-transparent text-slate-400 hover:bg-elevated/65 hover:text-slate-200";
+                const statusBadge = {
+                    amber: "text-amber-300 bg-amber-500/10 border-amber-500/25",
+                    indigo: "text-indigo-300 bg-indigo-500/10 border-indigo-500/25",
+                    emerald: "text-emerald-300 bg-emerald-500/10 border-emerald-500/25"
+                }[item.statusColor] || "text-emerald-300 bg-emerald-500/10 border-emerald-500/25";
+
+                return `
+                <button
+                    type="button"
+                    onclick="setGameFilter('${escapeJs(item.key)}')"
+                    class="w-full text-left px-3 py-2.5 rounded-xl border transition-all flex items-center justify-between gap-2 cursor-pointer ${rowClass}"
+                >
+                    <div class="min-w-0 space-y-1">
+                        <div class="text-xs font-semibold truncate">${escapeHtml(item.label)}</div>
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <span class="inline-flex items-center px-1.5 py-0.2 rounded border text-[10px] font-mono ${statusBadge}">
+                                ${escapeHtml(item.status)}
+                            </span>
+                            <span class="font-mono text-[10px] text-slate-500 truncate">${escapeHtml(item.bugTags)}</span>
+                        </div>
+                    </div>
+                    <span class="font-mono text-xs font-bold px-2 py-0.5 rounded-md bg-obsidian border workbench-border text-slate-300 shrink-0">
+                        ${item.count}
+                    </span>
+                </button>
+                `;
+            }).join("");
+        }
+
+        function updateSeverityMatrixUI() {
+            document.querySelectorAll(".sev-tile").forEach((tile) => {
+                const isSelected = tile.getAttribute("data-sev") === state.severity;
+                if (isSelected) {
+                    tile.classList.add("ring-1", "ring-indigo-400", "bg-elevated");
+                } else {
+                    tile.classList.remove("ring-1", "ring-indigo-400", "bg-elevated");
+                }
+            });
+        }
+
+        function getFilteredBugs() {
+            return BUG_REPORTS.filter((bug) => {
+                const matchGame = state.game === "All" || bug.game === state.game;
+                const matchSeverity = state.severity === "All" || bug.severity === state.severity;
+                const matchCategory = state.category === "All" || bug.category === state.category;
+                const q = state.search;
+                const matchSearch = !q || [
+                    bug.id,
+                    bug.game,
+                    bug.displayGame,
+                    bug.title,
+                    bug.summary,
+                    bug.platform,
+                    bug.category,
+                    bug.environment
+                ].some((val) => val.toLowerCase().includes(q));
+
+                return matchGame && matchSeverity && matchCategory && matchSearch;
+            });
+        }
+
+        function getSeverityTokens(severity) {
+            if (severity === "Critical") {
+                return {
+                    dot: "bg-rose-500",
+                    badge: "bg-rose-500/15 text-rose-400 border-rose-500/35"
+                };
+            }
+            if (severity === "High") {
+                return {
+                    dot: "bg-amber-500",
+                    badge: "bg-amber-500/15 text-amber-400 border-amber-500/35"
+                };
+            }
+            return {
+                dot: "bg-sky-400",
+                badge: "bg-sky-500/15 text-sky-300 border-sky-500/35"
+            };
+        }
+
+        function renderDefectQueue(filtered = getFilteredBugs()) {
+            const listEl = document.getElementById("defect-queue-list");
+            if (!listEl) return;
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = `
+                    <div class="p-8 text-center space-y-2.5">
+                        <div class="font-mono text-xs text-slate-400">0 DEFECTS MATCH FILTER</div>
+                        <p class="text-xs text-slate-500">Adjust your search or severity filter to view documented tickets.</p>
+                        <button type="button" onclick="resetAllFilters()" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold cursor-pointer">
+                            Clear Filters
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            listEl.innerHTML = filtered.map((bug) => {
+                const isActive = bug.id === state.selectedBugId;
+                const tokens = getSeverityTokens(bug.severity);
+                const rowStateClass = isActive ? "queue-row-active" : "queue-row-inactive";
+
+                return `
+                <button
+                    type="button"
+                    onclick="selectDefect('${bug.id}')"
+                    class="w-full text-left p-3.5 transition-colors cursor-pointer block ${rowStateClass}"
+                >
+                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full ${tokens.dot} shrink-0"></span>
+                            <span class="font-mono text-xs font-bold ${isActive ? "text-indigo-300" : "text-slate-300"}">${escapeHtml(bug.id)}</span>
+                            <span class="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-panel border workbench-border text-slate-300">${escapeHtml(bug.priority)}</span>
+                        </div>
+                        <span class="font-mono text-[10px] text-slate-400">${escapeHtml(bug.reproducibility)}</span>
+                    </div>
+
+                    <div class="text-xs font-semibold text-white leading-snug line-clamp-2 mb-2">
+                        ${escapeHtml(bug.title)}
+                    </div>
+
+                    <div class="flex items-center justify-between gap-2 text-[11px]">
+                        <span class="px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 font-medium truncate">
+                            ${escapeHtml(bug.displayGame)}
+                        </span>
+                        <span class="font-mono text-[10px] text-slate-500 truncate">${escapeHtml(bug.platform)}</span>
+                    </div>
+                </button>
+                `;
+            }).join("");
+        }
+
+        function renderInspectorPane(filtered = getFilteredBugs()) {
+            const container = document.getElementById("defect-inspector-pane");
+            if (!container) return;
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="h-full flex flex-col items-center justify-center text-center p-8 space-y-3">
+                        <div class="font-mono text-xs text-slate-400 uppercase tracking-wider">No Defect Selected</div>
+                        <p class="text-sm text-slate-500 max-w-md">No defects match the active filter criteria. Reset filters to inspect all 6 Jira-formatted bug reports.</p>
+                        <button type="button" onclick="resetAllFilters()" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold cursor-pointer">
+                            Reset All Filters
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            const bug = filtered.find((b) => b.id === state.selectedBugId) || filtered[0];
+            const tokens = getSeverityTokens(bug.severity);
+
+            const stepsHtml = bug.steps.map((step, idx) => `
+                <div class="relative flex items-start gap-3.5 pb-4 last:pb-0">
+                    ${idx < bug.steps.length - 1 ? '<div class="absolute left-3 top-7 bottom-0 w-px bg-slate-800"></div>' : ''}
+                    <div class="w-6 h-6 rounded-md bg-obsidian border border-indigo-500/40 text-indigo-300 font-mono text-xs font-bold flex items-center justify-center shrink-0 z-10">
+                        ${idx + 1}
+                    </div>
+                    <p class="text-sm text-slate-200 leading-relaxed pt-0.5">${escapeHtml(step)}</p>
+                </div>
+            `).join("");
+
+            container.innerHTML = `
+                <div class="space-y-6 animate-panel max-w-4xl">
+                    <!-- Executive Dossier Header Card -->
+                    <div class="bg-panel border workbench-border rounded-2xl p-5 sm:p-6 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="font-mono text-xs font-bold px-2.5 py-1 rounded-md bg-obsidian border border-indigo-500/40 text-indigo-300">
+                                    ${escapeHtml(bug.id)}
+                                </span>
+                                <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-emerald-500/10 border border-emerald-500/30 text-emerald-300">
+                                    ${escapeHtml(bug.displayGame)}
+                                </span>
+                                <span class="text-xs font-mono px-2.5 py-1 rounded-md bg-obsidian border workbench-border text-slate-300">
+                                    ${escapeHtml(bug.category)}
+                                </span>
+                            </div>
+
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-mono font-bold px-2.5 py-1 rounded-md border ${tokens.badge}">
+                                    ${escapeHtml(bug.severity.toUpperCase())}
+                                </span>
+                                <span class="font-mono text-xs font-bold px-2.5 py-1 rounded-md bg-obsidian border workbench-border text-white">
+                                    ${escapeHtml(bug.priority)}
+                                </span>
+                                <button
+                                    type="button"
+                                    onclick="copyJiraById('${bug.id}')"
+                                    class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition-colors cursor-pointer"
+                                >
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0 0 13.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 0 1-.75.75H9a.75.75 0 0 1-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 0 1-2.25 2.25H6.75A2.25 2.25 0 0 1 4.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 0 1 1.927-.184"/>
+                                    </svg>
+                                    <span>Copy Jira Ticket</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h2 class="font-display text-xl sm:text-2xl font-bold text-white leading-snug">
+                                ${escapeHtml(bug.title)}
+                            </h2>
+                            <p class="text-sm text-slate-300 mt-2 leading-relaxed">
+                                ${escapeHtml(bug.summary)}
+                            </p>
+                        </div>
+
+                        <!-- Telemetry Spec Matrix -->
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+                            <div class="bg-obsidian/90 border workbench-border rounded-xl p-3">
+                                <div class="text-[10px] font-mono uppercase tracking-wider text-slate-500">Target Platform</div>
+                                <div class="text-xs font-semibold text-white mt-1">${escapeHtml(bug.platform)}</div>
+                            </div>
+                            <div class="bg-obsidian/90 border workbench-border rounded-xl p-3">
+                                <div class="text-[10px] font-mono uppercase tracking-wider text-slate-500">Reproducibility Rate</div>
+                                <div class="flex items-center justify-between gap-2 mt-1">
+                                    <span class="text-xs font-mono font-bold text-amber-400">${escapeHtml(bug.reproducibility)}</span>
+                                    <div class="w-16 h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                                        <div class="h-full bg-amber-400 rounded-full" style="width: ${bug.reproPercent}%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="bg-obsidian/90 border workbench-border rounded-xl p-3">
+                                <div class="text-[10px] font-mono uppercase tracking-wider text-slate-500">QA Analyst</div>
+                                <div class="text-xs font-semibold text-indigo-300 mt-1">Suresh Kumar R</div>
+                            </div>
+                        </div>
+
+                        <div class="bg-obsidian/90 border workbench-border rounded-xl px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-3">
+                            <span class="text-[10px] font-mono uppercase tracking-wider text-slate-500 shrink-0">BUILD / ENV:</span>
+                            <span class="font-mono text-xs text-slate-300">${escapeHtml(bug.environment)}</span>
+                        </div>
+                    </div>
+
+                    <!-- Preconditions Callout -->
+                    <div class="bg-panel border workbench-border rounded-2xl p-5 space-y-2">
+                        <div class="text-[11px] font-mono uppercase tracking-wider text-slate-400 font-semibold">
+                            01 // Preconditions &amp; State Setup
+                        </div>
+                        <p class="text-sm text-slate-200 leading-relaxed">
+                            ${escapeHtml(bug.preconditions)}
+                        </p>
+                    </div>
+
+                    <!-- 5-Step Reproduction Timeline -->
+                    <div class="bg-panel border workbench-border rounded-2xl p-5 sm:p-6 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-mono uppercase tracking-wider text-indigo-400 font-semibold">
+                                02 // Deterministic Steps to Reproduce
+                            </span>
+                            <span class="font-mono text-[11px] text-slate-500">5 VERIFIED STEPS</span>
+                        </div>
+                        <div class="pt-1">
+                            ${stepsHtml}
+                        </div>
+                    </div>
+
+                    <!-- Expected vs. Actual Behavior Diff -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-emerald-950/20 border border-emerald-500/30 rounded-2xl p-5 space-y-2">
+                            <div class="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-emerald-400 font-bold">
+                                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/>
+                                </svg>
+                                <span>Expected Behavior</span>
+                            </div>
+                            <p class="text-sm text-slate-200 leading-relaxed">
+                                ${escapeHtml(bug.expected)}
+                            </p>
+                        </div>
+
+                        <div class="bg-rose-950/20 border border-rose-500/30 rounded-2xl p-5 space-y-2">
+                            <div class="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-rose-400 font-bold">
+                                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z"/>
+                                </svg>
+                                <span>Actual Defect Behavior</span>
+                            </div>
+                            <p class="text-sm text-slate-200 leading-relaxed">
+                                ${escapeHtml(bug.actual)}
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Root-Cause Hypothesis & Workaround -->
+                    <div class="bg-amber-950/15 border border-amber-500/30 rounded-2xl p-5 space-y-2">
+                        <div class="text-xs font-mono uppercase tracking-wider text-amber-400 font-bold">
+                            03 // QA Root-Cause Notes &amp; Workaround
+                        </div>
+                        <p class="text-sm text-slate-300 leading-relaxed">
+                            ${escapeHtml(bug.qaNotes)}
+                        </p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderTriageTable(filtered = getFilteredBugs()) {
+            const tbody = document.getElementById("triage-table-body");
+            if (!tbody) return;
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="py-10 px-4 text-center text-slate-400 font-mono">
+                            No defects match the active filter criteria.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map((bug) => {
+                const tokens = getSeverityTokens(bug.severity);
+                return `
+                <tr onclick="selectDefect('${bug.id}', true)" class="hover:bg-elevated/70 transition-colors cursor-pointer">
+                    <td class="py-3 px-4 font-mono font-bold text-indigo-300 whitespace-nowrap">${escapeHtml(bug.id)}</td>
+                    <td class="py-3 px-4 font-semibold text-emerald-300 whitespace-nowrap">${escapeHtml(bug.displayGame)}</td>
+                    <td class="py-3 px-4 whitespace-nowrap">
+                        <span class="px-2 py-0.5 rounded border font-mono text-[11px] font-bold ${tokens.badge}">
+                            ${escapeHtml(bug.severity)} (${escapeHtml(bug.priority)})
+                        </span>
+                    </td>
+                    <td class="py-3 px-4 font-mono text-slate-300 whitespace-nowrap">${escapeHtml(bug.category)}</td>
+                    <td class="py-3 px-4 text-slate-200 max-w-md truncate">${escapeHtml(bug.title)}</td>
+                    <td class="py-3 px-4 font-mono text-amber-400 whitespace-nowrap">${escapeHtml(bug.reproducibility)}</td>
+                    <td class="py-3 px-4 text-right whitespace-nowrap">
+                        <button
+                            type="button"
+                            onclick="event.stopPropagation(); copyJiraById('${bug.id}')"
+                            class="px-2.5 py-1 rounded bg-obsidian border workbench-border hover:border-indigo-500/50 text-slate-200 font-mono text-[11px] cursor-pointer"
+                        >
+                            Copy Jira
+                        </button>
+                    </td>
+                </tr>
+                `;
+            }).join("");
+        }
+
+        function copyJiraById(bugId) {
+            const bug = BUG_REPORTS.find((b) => b.id === bugId);
+            if (!bug) return;
+            copyToClipboard(formatJiraTicketText(bug), `${bug.id} copied in Jira ticket format!`);
+        }
+
+        function formatJiraTicketText(bug) {
+            const stepsFormatted = bug.steps.map((s, i) => `  ${i + 1}. ${s}`).join("\n");
+            return [
+                `====================================================================`,
+                `[${bug.id}] ${bug.title}`,
+                `====================================================================`,
+                `Game Title      : ${bug.displayGame}`,
+                `Platform        : ${bug.platform}`,
+                `Severity        : ${bug.severity} | Priority: ${bug.priority}`,
+                `Category        : ${bug.category}`,
+                `Reproducibility : ${bug.reproducibility}`,
+                `Environment     : ${bug.environment}`,
+                `QA Analyst      : Suresh Kumar R`,
+                ``,
+                `SUMMARY:`,
+                `${bug.summary}`,
+                ``,
+                `PRECONDITIONS:`,
+                `${bug.preconditions}`,
+                ``,
+                `STEPS TO REPRODUCE:`,
+                stepsFormatted,
+                ``,
+                `EXPECTED RESULT:`,
+                `${bug.expected}`,
+                ``,
+                `ACTUAL RESULT:`,
+                `${bug.actual}`,
+                ``,
+                `QA NOTES & WORKAROUND:`,
+                `${bug.qaNotes}`,
+                ``
+            ].join("\n");
+        }
+
+        function exportAllReportsTxt() {
+            const list = getFilteredBugs();
+            if (!list.length) {
+                showToast("No reports match active filters to export.", "amber");
+                return;
+            }
+            const header = [
+                `SURESH KUMAR R — GAME QA ENGINEER DEFECT PORTFOLIO`,
+                `Education: B.Tech AI & Data Science (Panimalar Engineering College, CGPA 8.13)`,
+                `Contact: sureshkumarraja2006@gmail.com | +91 6383948194 | Chennai, Tamil Nadu`,
+                `LinkedIn: https://www.linkedin.com/in/suresh-kumar-07a3b12a3/`,
+                `GitHub: https://github.com/sureshkumarraja2006-ship-it`,
+                `Exported Defects: ${list.length} of ${BUG_REPORTS.length}`,
+                ``
+            ].join("\n");
+
+            const body = list.map(formatJiraTicketText).join("\n");
+            const blob = new Blob([header + body], { type: "text/plain;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "Suresh_Kumar_R_Game_QA_Bug_Reports.txt";
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast(`Exported ${list.length} Jira defect report(s) to .txt`, "emerald");
+        }
+
+        function copyToClipboard(text, successMessage) {
+            const textArea = document.createElement("textarea");
+            textArea.value = text;
+            textArea.style.position = "fixed";
+            textArea.style.left = "-9999px";
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            try {
+                document.execCommand("copy");
+                showToast(successMessage, "emerald");
+            } catch (err) {
+                showToast("Unable to copy automatically.", "rose");
+            }
+            document.body.removeChild(textArea);
+        }
+
+        function showToast(message, tone = "emerald") {
+            const container = document.getElementById("toast-container");
+            const toast = document.createElement("div");
+            const toneStyles = {
+                emerald: "bg-panel border-emerald-500/50 text-emerald-300",
+                amber: "bg-panel border-amber-500/50 text-amber-300",
+                rose: "bg-panel border-rose-500/50 text-rose-300"
+            }[tone] || "bg-panel border-indigo-500/50 text-indigo-300";
+
+            toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl border shadow-2xl font-mono text-xs font-medium animate-panel ${toneStyles}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = "0";
+                toast.style.transition = "opacity 0.2s ease";
+                setTimeout(() => toast.remove(), 220);
+            }, 2500);
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        function escapeJs(str) {
+            return String(str).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+        }
+    </script>
+</body>
+</html>
